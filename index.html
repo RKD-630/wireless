@@ -14,6 +14,8 @@
   <button class="btn" onclick="document.getElementById('fileInput').click()">📂 Open</button>
   <input type="file" id="fileInput" accept="image/*,.svg" style="display:none" onchange="openFile(event)" />
   <button class="btn" onclick="showBackgroundModal()">🪣 Background Color</button>
+  <button class="btn" onclick="copySelection()" title="Copy (Ctrl+C)">📋 Copy</button>
+  <button class="btn" onclick="pasteSelection()" title="Paste (Ctrl+V)">📋⬇️ Paste</button>
   <button class="btn" onclick="saveProject()">💾 Save</button>
   <button class="btn" onclick="showExportModal()">📤 Export</button>
   <div class="sep"></div>
@@ -287,13 +289,6 @@
   <span id="statusPos">X: 0, Y: 0</span>
   <span id="statusZoom">Zoom: 100%</span>
   <span id="statusCanvas">Canvas: 1200×800</span>
-</div>
-
-<!-- Popup -->
-<div class="popup hidden" id="popup">
-  <span id="popupText">Shape Corrected</span>
-  <button onclick="acceptCorrection()">Accept</button>
-  <button onclick="undoCorrection()">Undo</button>
 </div>
 
 <!-- Modal -->

@@ -70,13 +70,6 @@
   .bottom-toolbar { display: none; background: var(--panel); border-top: 1px solid var(--border); padding: 6px; gap: 6px; align-items: center; overflow-x: auto; }
   .bottom-toolbar .tool-btn { width: 40px; height: 40px; flex-shrink: 0; }
 
-  /* Popup Notification */
-  .popup { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 10px 18px; border-radius: 8px; box-shadow: 0 4px 16px var(--shadow); z-index: 1000; display: flex; gap: 10px; align-items: center; animation: slideDown 0.3s; font-size: 13px; }
-  .popup.hidden { display: none; }
-  @keyframes slideDown { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-  .popup button { background: rgba(255,255,255,0.2); border: none; color: white; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-  .popup button:hover { background: rgba(255,255,255,0.35); }
-
   /* Modal */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; }
   .modal-overlay.show { display: flex; }

@@ -35,7 +35,6 @@ const state = {
   history: [],
   historyIdx: -1,
   maxHistory: 50,
-  correctionBackup: null,
   curvePoints: [],
   curveStage: 0,
   pressure: 0.5,
@@ -761,7 +760,6 @@ function onPointerUp(e) {
       canvasContainer.style.width = w + 'px'; canvasContainer.style.height = h + 'px';
       document.getElementById('statusCanvas').textContent = `Canvas: ${w}×${h}`;
       renderLayers(); updateZoom(); drawGrid(); saveHistory();
-      showPopup('✂️ Cropped. Please check if "Transparent BG" button is not "ON"');
     }
     document.querySelector('.tool-btn[data-tool="pencil"]')?.click();
   } else if (state.tool === 'perspective-crop') {
@@ -1098,11 +1096,6 @@ function recognizeAndDraw(ctx) {
     shapeName = 'Smoothed Curve';
   }
   applyFillStroke(ctx);
-
-  if (shape.type !== 'freehand') {
-    showPopup(`✨ Shape Corrected: ${shapeName}`);
-    state.correctionBackup = { type: shape.type };
-  }
 }
 
 function analyzeShape(pts) {
@@ -1351,7 +1344,6 @@ function pickColor(x, y) {
   const px = mainCtx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
   const hex = '#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('');
   setFgColor(hex);
-  showPopup(`🎨 Picked: ${hex}`);
 }
 
 // ---------- Text Tool ----------
@@ -1501,7 +1493,6 @@ function fillBackgroundGradient() {
   ctx.restore();
   renderLayers();
   saveHistory();
-  showPopup('🎨 Filled with Gradient');
 }
 
 function rgbToHex(rgb) {
@@ -1617,25 +1608,6 @@ function applyPhotoSketch() {
 
   renderLayers();
   saveHistory();
-  showPopup('✨ Sketch Effect Applied');
-}
-
-// ---------- Popup ----------
-function showPopup(text) {
-  const p = document.getElementById('popup');
-  document.getElementById('popupText').textContent = text;
-  p.classList.remove('hidden');
-  clearTimeout(p._timer);
-  p._timer = setTimeout(() => p.classList.add('hidden'), 3500);
-}
-
-function acceptCorrection() {
-  document.getElementById('popup').classList.add('hidden');
-}
-
-function undoCorrection() {
-  document.getElementById('popup').classList.add('hidden');
-  undo();
 }
 
 // ---------- Modal ----------
@@ -1769,7 +1741,6 @@ function saveProject() {
   };
   const json = JSON.stringify(data);
   downloadFile(json, 'project.paint', 'application/json');
-  showPopup('💾 Project saved');
 }
 
 function showResizeModal() {
@@ -2091,7 +2062,6 @@ function insertImage(e) {
       renderLayers();
       drawMovePreview();
       saveHistory();
-      showPopup('🖼️ Image Inserted & Ready to Move/Resize');
     };
     img.src = ev.target.result;
   };
@@ -2183,7 +2153,6 @@ window.applyBackgroundFill = function() {
   renderLayers();
   saveHistory();
   closeModal();
-  showPopup('🪣 Background Applied');
 }
 
 // ---------- File Open ----------
@@ -2225,7 +2194,6 @@ function openFile(e) {
           };
           img.src = ld.data;
         });
-        showPopup('📂 Project loaded');
       } catch (err) { alert('Invalid project file'); }
     } else {
       const img = new Image();
@@ -2243,7 +2211,6 @@ function openFile(e) {
         renderLayers();
         updateZoom();
         saveHistory();
-        showPopup('📂 Image loaded');
       };
       img.src = ev.target.result;
     }
@@ -2283,9 +2250,6 @@ function copySelection() {
     clipboardCanvas.width = state.selection.canvas.width;
     clipboardCanvas.height = state.selection.canvas.height;
     clipboardCanvas.getContext('2d').drawImage(state.selection.canvas, 0, 0);
-    showPopup('📋 Selection copied');
-  } else {
-    showPopup('⚠️ No selection to copy');
   }
 }
 
@@ -2307,9 +2271,6 @@ function pasteSelection() {
     state.selection = { canvas: selCanvas, x: 0, y: 0, w: clipboardCanvas.width, h: clipboardCanvas.height };
     drawSelectionPreview();
     updateSelectionToolbar();
-    showPopup('📋⬇️ Selection pasted');
-  } else {
-    showPopup('⚠️ Clipboard is empty');
   }
 }
 
@@ -2319,7 +2280,6 @@ function deleteSelection() {
     previewCtx.clearRect(0, 0, state.canvasW, state.canvasH);
     updateSelectionToolbar();
     saveHistory();
-    showPopup('🗑️ Selection deleted');
   }
 }
 
@@ -2417,7 +2377,6 @@ function cropToSelection() {
   updateZoom();
   drawGrid();
   saveHistory();
-  showPopup('✂️ Cropped to Selection. Please check if "Transparent BG" button is not "ON"');
 }
 
 function drawSelectionPreview() {
@@ -2558,7 +2517,6 @@ function applyPerspectiveCrop() {
   
   cancelPerspectiveCrop();
   renderLayers(); updateZoom(); drawGrid(); saveHistory();
-  showPopup('📐 Perspective Cropped');
 }
 
 function cancelPerspectiveCrop() {
@@ -2687,7 +2645,6 @@ document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
     }
     
     if (btn.dataset.tool === 'crop') {
-      showPopup('Please check if "Transparent BG" button is not "ON"');
       if (state.selection) {
         cropToSelection();
         document.querySelector('.tool-btn[data-tool="pencil"]')?.click();
@@ -2958,7 +2915,6 @@ function tryRecover() {
             data.texts.forEach(t => spawnTextNode(parseFloat(t.left), parseFloat(t.top), t));
           }
           saveHistory();
-          showPopup('✨ Work recovered');
         }
       };
       img.src = ld.data;
