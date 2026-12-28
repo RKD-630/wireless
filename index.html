@@ -1,301 +1,357 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#2d2d30" />
-<title>Smart Paint - MS Paint Style with AI Shape Correction</title>
+<!DOCTYPE html>
+<html lang="en">
 
-<link rel="stylesheet" href="style.css" /></head>
-<body data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2d2d30" />
+  <title>Smart Paint - MS Paint Style with AI Shape Correction</title>
 
-<!-- Top Bar -->
-<div class="topbar">
-  <div class="logo">🎨 Smart Paint</div>
-  <button class="btn" onclick="newCanvas()">📄 New</button>
-  <button class="btn" onclick="document.getElementById('fileInput').click()">📂 Open</button>
-  <input type="file" id="fileInput" accept="image/*,.svg" style="display:none" onchange="openFile(event)" />
-  <button class="btn" onclick="showBackgroundModal()">🪣 Background Color</button>
-  <button class="btn" onclick="copySelection()" title="Copy (Ctrl+C)">📋 Copy</button>
-  <button class="btn" onclick="pasteSelection()" title="Paste (Ctrl+V)">📋⬇️ Paste</button>
-  <button class="btn" onclick="saveProject()">💾 Save</button>
-  <button class="btn" onclick="showExportModal()">📤 Export</button>
-  <div class="sep"></div>
-  <button class="btn icon" onclick="undo()" title="Undo">↶</button>
-  <button class="btn icon" onclick="redo()" title="Redo">↷</button>
-  <div class="sep"></div>
-  <button class="btn icon" onclick="zoomIn()" title="Zoom In">🔍+</button>
-  <button class="btn icon" onclick="zoomOut()" title="Zoom Out">🔍−</button>
-  <button class="btn icon" onclick="resetZoom()" title="Fit">⤢</button>
-  <div class="sep"></div>
-  <button class="btn icon" onclick="toggleRuler()" title="Ruler" id="rulerBtn">📏</button>
-  <button class="btn icon" onclick="toggleGrid()" title="Grid" id="gridBtn">▦</button>
-  <button class="btn icon" onclick="flipH()" title="Flip H">⇄</button>
-  <button class="btn icon" onclick="flipV()" title="Flip V">⇅</button>
-  <button class="btn icon" onclick="rotateCanvas()" title="Rotate">↻</button>
-  <button class="btn icon" onclick="clearCanvas()" title="Clear">🗑</button>
-  <div style="flex:1"></div>
-  <button class="btn icon" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
-  <button class="btn icon" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
-  <button class="btn icon" onclick="toggleSidebar()" title="Panel" id="panelBtn">☰</button>
-</div>
+  <link rel="stylesheet" href="style.css" />
+</head>
 
-<!-- Main -->
-<div class="main" style="position: relative;">
-  <!-- Selection Toolbar -->
-  <div id="selectionToolbar" style="display:none; position:absolute; top: 10px; right: 10px; z-index: 1000; background: var(--toolbar); padding: 5px; border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); gap: 5px; align-items: center;">
-    <button class="btn icon" onclick="copySelection()" title="Copy (Ctrl+C)">📋</button>
-    <button class="btn icon" onclick="cutSelection()" title="Cut (Ctrl+X)">✂️</button>
-    <button class="btn icon" onclick="pasteSelection()" title="Paste (Ctrl+V)">📋⬇️</button>
-    <button class="btn icon" onclick="deleteSelection()" title="Delete (Del)">🗑️</button>
-  </div>
-  
-  <!-- Perspective Toolbar -->
-  <div id="perspectiveToolbar" style="display:none; position:absolute; top: 10px; right: 10px; z-index: 1000; background: var(--toolbar); padding: 5px; border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); gap: 5px; align-items: center;">
-    <button class="btn primary" onclick="applyPerspectiveCrop()">✅ Apply Crop</button>
-    <button class="btn" onclick="cancelPerspectiveCrop()">❌ Cancel</button>
-  </div>
+<body data-theme="dark">
 
-  <!-- Text Format Toolbar -->
-  <div class="text-format-bar" id="textFormatBar">
-    <select id="tfFont" onchange="updateActiveText('fontFamily', this.value)">
-      <option value="Arial">Arial</option>
-      <option value="Times New Roman">Times New Roman</option>
-      <option value="Courier">Courier</option>
-      <option value="Verdana">Verdana</option>
-      <option value="Comic Sans MS">Comic Sans MS</option>
-    </select>
-    <input type="number" id="tfSize" min="8" max="200" oninput="updateActiveText('fontSize', this.value + 'px')" style="width:60px" title="Font Size" />
-    <button class="btn icon" id="tfBold" onclick="toggleActiveText('fontWeight', 'bold', 'normal')" title="Bold"><b>B</b></button>
-    <button class="btn icon" id="tfItalic" onclick="toggleActiveText('fontStyle', 'italic', 'normal')" title="Italic"><i>I</i></button>
-    <button class="btn icon" id="tfUnderline" onclick="toggleActiveText('textDecoration', 'underline', 'none')" title="Underline"><u>U</u></button>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="logo" title="Smart Paint">🎨<span class="btn-label"> Smart Paint</span></div>
+    <button class="btn" onclick="newCanvas()" title="New">📄<span class="btn-label"> New</span></button>
+    <button class="btn" onclick="document.getElementById('fileInput').click()" title="Open">📂<span class="btn-label"> Open</span></button>
+    <input type="file" id="fileInput" accept="image/*,.svg" style="display:none" onchange="openFile(event)" />
+    <button class="btn" onclick="copySelection()" title="Copy (Ctrl+C)">📋<span class="btn-label"> Copy</span></button>
+    <button class="btn" onclick="pasteSelection()" title="Paste (Ctrl+V)">📋<span class="btn-label"> Paste</span></button>
+    <button class="btn" onclick="showExportModal()" title="Export">📤<span class="btn-label"> Export</span></button>
     <div class="sep"></div>
-    <select id="tfColorType" onchange="toggleTextGradientUI()" style="width:80px">
-      <option value="solid">Solid</option>
-      <option value="gradient">Gradient</option>
-    </select>
-    <div id="tfSolidOpts" style="display:flex; align-items:center; gap:4px;">
-      <input type="color" id="tfColor" oninput="updateActiveText('color', this.value)" style="width:30px;height:24px;padding:0;border:none;cursor:pointer;" title="Text Color" />
-    </div>
-    <div id="tfGradOpts" style="display:none; align-items:center; gap:4px;">
-      <input type="color" id="tfGrad1" value="#ff0000" oninput="applyGradientToText()" style="width:24px;height:24px;padding:0;border:none;cursor:pointer;" title="Color 1" />
-      <input type="color" id="tfGrad2" value="#0000ff" oninput="applyGradientToText()" style="width:24px;height:24px;padding:0;border:none;cursor:pointer;" title="Color 2" />
-      <input type="number" id="tfGradAngle" value="90" oninput="applyGradientToText()" style="width:50px" title="Angle" />
-    </div>
+    <button class="btn icon" onclick="undo()" title="Undo">↶</button>
+    <button class="btn icon" onclick="redo()" title="Redo">↷</button>
     <div class="sep"></div>
-    <select id="tfWordArt" onchange="applyWordArt(this.value)">
-      <option value="none">Normal Text</option>
-      <option value="wa1">🌈 Rainbow</option>
-      <option value="wa2">🧊 3D Block</option>
-      <option value="wa3">⭐ Pop Art</option>
-      <option value="wa4">⚙️ Chrome</option>
-    </select>
+    <button class="btn icon" onclick="zoomIn()" title="Zoom In">🔍+</button>
+    <button class="btn icon" onclick="zoomOut()" title="Zoom Out">🔍−</button>
+    <button class="btn icon" onclick="resetZoom()" title="Fit">⤢</button>
+    <div class="sep"></div>
+    <button class="btn icon" onclick="toggleRuler()" title="Ruler" id="rulerBtn">📏</button>
+    <button class="btn icon" onclick="toggleGrid()" title="Grid" id="gridBtn">▦</button>
+    <button class="btn icon" onclick="flipH()" title="Flip H">⇄</button>
+    <button class="btn icon" onclick="flipV()" title="Flip V">⇅</button>
+    <button class="btn icon" onclick="rotateCanvas()" title="Rotate">↻</button>
+    <button class="btn icon" onclick="clearCanvas()" title="Clear">🗑</button>
+    <div style="flex:1"></div>
+    <button class="btn icon" onclick="toggleTheme()" title="Theme" id="themeBtn">☀️</button>
+    <button class="btn icon" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+    <button class="btn icon" onclick="toggleSidebar()" title="Panel" id="panelBtn">☰</button>
   </div>
 
-  <!-- Brush Menu Options -->
-  <div class="brush-menu" id="brushMenu">
-    <button class="brush-option active" onclick="setBrushType('round', this)">🖌️ Round Brush</button>
-    <button class="brush-option" onclick="setBrushType('square', this)">⬛ Square Brush</button>
-    <button class="brush-option" onclick="setBrushType('marker', this)">🖍️ Marker</button>
-    <button class="brush-option" onclick="setBrushType('highlighter', this)">🖋️ Highlighter</button>
-    <button class="brush-option" onclick="setBrushType('airbrush', this)">💨 Airbrush</button>
-  </div>
-
-  <!-- Select Menu Options -->
-  <div class="brush-menu" id="selectMenu">
-    <button class="brush-option active" onclick="setSelectType('rect', this)">⬚ Rectangular Marquee</button>
-    <!-- Add more marquee types here if needed -->
-  </div>
-
-  <!-- Crop Menu Options -->
-  <div class="brush-menu" id="cropMenu">
-    <button class="brush-option active" onclick="setCropType('normal', this)">✂️ Normal Crop</button>
-    <button class="brush-option" onclick="setCropType('perspective', this)">📐 Perspective Crop</button>
-  </div>
-
-  <!-- Left Toolbar -->
-  <div class="left-toolbar">
-    <button class="tool-btn active" data-tool="pencil" data-tooltip="Pencil (P)" title="Pencil (P)">✏️</button>
-    <button class="tool-btn" data-tool="freehand" data-tooltip="Freehand (Smart)" title="Freehand (Smart)">✍️</button>
-    <button class="tool-btn" data-tool="select" data-tooltip="Select" title="Select">⬚</button>
-    <button class="tool-btn" data-tool="crop" data-tooltip="Crop" title="Crop">✂️</button>
-    <button class="tool-btn" data-tool="lasso" data-tooltip="Lasso Select" title="Lasso Select">➰</button>
-    <button class="tool-btn" data-tool="move" data-tooltip="Move Layer (V)" title="Move Layer (V)">✥</button>
-    <button class="tool-btn" data-tool="brush" data-tooltip="Brush (B)" title="Brush (B)">🖌️</button>
-    <button class="tool-btn" data-tool="airbrush" data-tooltip="Airbrush (A)" title="Airbrush (A)">💨</button>
-    <button class="tool-btn" data-tool="eraser" data-tooltip="Eraser (E)" title="Eraser (E)">🧽</button>
-    <button class="tool-btn" data-tool="undo-brush" data-tooltip="Undo Brush (U)" title="Undo Brush (U)">🔙</button>
-    <button class="tool-btn" data-tool="fill" data-tooltip="Fill (F)" title="Fill (F)">🪣</button>
-    <button class="tool-btn" data-tool="picker" data-tooltip="Color Picker (I)" title="Color Picker (I)">💧</button>
-    <button class="tool-btn" data-tool="text" data-tooltip="Text (T)" title="Text (T)">🔤</button>
-    <button class="tool-btn" data-tool="line" data-tooltip="Line (L)" title="Line (L)">📏</button>
-    <button class="tool-btn" data-tool="rect" data-tooltip="Rectangle (R)" title="Rectangle (R)">▭</button>
-    <button class="tool-btn" data-tool="rrect" data-tooltip="Rounded Rect" title="Rounded Rect">▢</button>
-    <button class="tool-btn" data-tool="circle" data-tooltip="Circle (C)" title="Circle (C)">◯</button>
-    <button class="tool-btn" data-tool="ellipse" data-tooltip="Ellipse" title="Ellipse">⬭</button>
-    <button class="tool-btn" data-tool="triangle" data-tooltip="Triangle" title="Triangle">△</button>
-    <button class="tool-btn" data-tool="isosceles" data-tooltip="Isosceles" title="Isosceles">▲</button>
-    <button class="tool-btn" data-tool="acute-triangle" data-tooltip="Acute Triangle" title="Acute Triangle">🔺</button>
-    <button class="tool-btn" data-tool="right-triangle" data-tooltip="Right Triangle" title="Right Triangle">📐</button>
-    <button class="tool-btn" data-tool="diamond" data-tooltip="Diamond" title="Diamond">♦</button>
-    <button class="tool-btn" data-tool="quad" data-tooltip="Quadrilateral" title="Quadrilateral">◇</button>
-    <button class="tool-btn" data-tool="parallelogram" data-tooltip="Parallelogram" title="Parallelogram">▱</button>
-    <button class="tool-btn" data-tool="pentagon" data-tooltip="Pentagon" title="Pentagon">⬠</button>
-    <button class="tool-btn" data-tool="hexagon" data-tooltip="Hexagon" title="Hexagon">⬡</button>
-    <button class="tool-btn" data-tool="star" data-tooltip="Star" title="Star">⭐</button>
-    <button class="tool-btn" data-tool="arrow" data-tooltip="Arrow" title="Arrow">➤</button>
-    <button class="tool-btn" data-tool="polygon" data-tooltip="Polygon" title="Polygon">⬣</button>
-    <button class="tool-btn" data-tool="cone" data-tooltip="Cone" title="Cone">🍦</button>
-    <button class="tool-btn" data-tool="cylinder" data-tooltip="Cylinder" title="Cylinder">🛢️</button>
-    <button class="tool-btn" data-tool="cube" data-tooltip="Cube" title="Cube">🧊</button>
-    <button class="tool-btn" data-tool="semi-circle" data-tooltip="Semi-Circle" title="Semi-Circle">🌗</button>
-    <button class="tool-btn" data-tool="arch" data-tooltip="Arch" title="Arch">⛩️</button>
-    <button class="tool-btn" data-tool="curve" data-tooltip="Curve" title="Curve">〰️</button>
-  </div>
-
-  <!-- Canvas -->
-  <div class="canvas-wrap" id="canvasWrap">
-    <div class="canvas-container pencil" id="canvasContainer">
-      <canvas id="mainCanvas"></canvas>
-      <canvas id="previewCanvas"></canvas>
-      <canvas id="gridCanvas"></canvas>
-      <div id="textLayer"></div>
-    </div>
-  </div>
-
-  <!-- Right Sidebar -->
-  <div class="right-sidebar" id="rightSidebar">
-    <div class="sidebar-section">
-      <h4>Canvas</h4>
-      <button class="btn" onclick="showResizeModal()" style="width:100%;margin-bottom:4px">Resize Image/Canvas</button>
-      <button class="btn" onclick="toggleTransparent()" id="transpBtn" style="width:100%;margin-bottom:6px">Transparent BG: OFF</button>
-      <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
-        <input type="checkbox" id="lockCanvas" onchange="state.canvasLocked = this.checked" /> Fix Canvas Position
-      </label>
+  <!-- Main -->
+  <div class="main" style="position: relative;">
+    <!-- Selection Toolbar -->
+    <div id="selectionToolbar"
+      style="display:none; position:absolute; top: 10px; right: 10px; z-index: 1000; background: var(--toolbar); padding: 5px; border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); gap: 5px; align-items: center;">
+      <button class="btn icon" onclick="copySelection()" title="Copy (Ctrl+C)">📋</button>
+      <button class="btn icon" onclick="cutSelection()" title="Cut (Ctrl+X)">✂️</button>
+      <button class="btn icon" onclick="pasteSelection()" title="Paste (Ctrl+V)">📋⬇️</button>
+      <button class="btn icon" onclick="deleteSelection()" title="Delete (Del)">🗑️</button>
     </div>
 
-    <div class="sidebar-section">
-      <h4>Effects</h4>
-      <button class="btn" onclick="applyPhotoSketch()" style="width:100%;margin-bottom:4px">Photo Sketch</button>
+    <!-- Perspective Toolbar -->
+    <div id="perspectiveToolbar"
+      style="display:none; position:absolute; top: 10px; right: 10px; z-index: 1000; background: var(--toolbar); padding: 5px; border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); gap: 5px; align-items: center;">
+      <button class="btn primary" onclick="applyPerspectiveCrop()">✅ Apply Crop</button>
+      <button class="btn" onclick="cancelPerspectiveCrop()">❌ Cancel</button>
     </div>
 
-    <div class="sidebar-section">
-      <h4>Colors</h4>
-      <div class="color-row">
-        <div class="color-preview" id="fgPreview" style="background:#000000">
-          <input type="color" id="fgColor" value="#000000" />
-        </div>
-        <div style="font-size:11px">FG</div>
-        <div class="color-preview" id="bgPreview" style="background:#ffffff">
-          <input type="color" id="bgColor" value="#ffffff" />
-        </div>
-        <div style="font-size:11px">BG</div>
-        <button class="btn icon" onclick="swapColors()" title="Swap">⇄</button>
-      </div>
-      <input type="text" id="hexInput" value="#000000" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text);font-size:12px;margin-bottom:8px" placeholder="#HEX" />
-      <div class="color-swatch-grid" id="swatchGrid"></div>
-    </div>
-
-    <div class="sidebar-section">
-      <h4>Brush Settings</h4>
-      <div class="slider-row">
-        <label>Size</label>
-        <input type="range" id="brushSize" min="1" max="100" value="4" />
-        <span class="val" id="brushSizeVal">4</span>
-      </div>
-      <div class="slider-row">
-        <label>Opacity</label>
-        <input type="range" id="brushOpacity" min="1" max="100" value="100" />
-        <span class="val" id="brushOpacityVal">100</span>
-      </div>
-      <div class="slider-row">
-        <label>Smoothing</label>
-        <input type="range" id="smoothing" min="0" max="100" value="50" />
-        <span class="val" id="smoothingVal">50</span>
-      </div>
-      <div class="slider-row">
-        <label>Hardness</label>
-        <input type="range" id="hardness" min="0" max="100" value="100" />
-        <span class="val" id="hardnessVal">100</span>
-      </div>
-    </div>
-
-    <div class="sidebar-section">
-      <h4>Gradient</h4>
-      <select id="gradientType" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text);margin-bottom:6px">
-        <option value="solid">Solid Color</option>
-        <option value="linear">Linear Gradient</option>
-        <option value="radial">Radial Gradient</option>
+    <!-- Text Format Toolbar -->
+    <div class="text-format-bar" id="textFormatBar">
+      <select id="tfFont" onchange="updateActiveText('fontFamily', this.value)">
+        <option value="Arial">Arial</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Courier">Courier</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Comic Sans MS">Comic Sans MS</option>
       </select>
-      <div class="slider-row">
-        <label>Angle</label>
-        <input type="range" id="gradAngle" min="0" max="360" value="90" />
-        <span class="val" id="gradAngleVal">90°</span>
+      <input type="number" id="tfSize" min="8" max="200" oninput="updateActiveText('fontSize', this.value + 'px')"
+        style="width:60px" title="Font Size" />
+      <button class="btn icon" id="tfBold" onclick="toggleActiveText('fontWeight', 'bold', 'normal')"
+        title="Bold"><b>B</b></button>
+      <button class="btn icon" id="tfItalic" onclick="toggleActiveText('fontStyle', 'italic', 'normal')"
+        title="Italic"><i>I</i></button>
+      <button class="btn icon" id="tfUnderline" onclick="toggleActiveText('textDecoration', 'underline', 'none')"
+        title="Underline"><u>U</u></button>
+      <div class="sep"></div>
+      <select id="tfColorType" onchange="toggleTextGradientUI()" style="width:80px">
+        <option value="solid">Solid</option>
+        <option value="gradient">Gradient</option>
+      </select>
+      <div id="tfSolidOpts" style="display:flex; align-items:center; gap:4px;">
+        <input type="color" id="tfColor" oninput="updateActiveText('color', this.value)"
+          style="width:30px;height:24px;padding:0;border:none;cursor:pointer;" title="Text Color" />
       </div>
-      <div class="color-row">
-        <div class="color-preview" id="gradColor1" style="background:#ff0000">
-          <input type="color" id="gradColor1Input" value="#ff0000" />
-        </div>
-        <span style="font-size:11px">→</span>
-        <div class="color-preview" id="gradColor2" style="background:#0000ff">
-          <input type="color" id="gradColor2Input" value="#0000ff" />
-        </div>
+      <div id="tfGradOpts" style="display:none; align-items:center; gap:4px;">
+        <input type="color" id="tfGrad1" value="#ff0000" oninput="applyGradientToText()"
+          style="width:24px;height:24px;padding:0;border:none;cursor:pointer;" title="Color 1" />
+        <input type="color" id="tfGrad2" value="#0000ff" oninput="applyGradientToText()"
+          style="width:24px;height:24px;padding:0;border:none;cursor:pointer;" title="Color 2" />
+        <input type="number" id="tfGradAngle" value="90" oninput="applyGradientToText()" style="width:50px"
+          title="Angle" />
       </div>
-    </div>
-
-    <div class="sidebar-section">
-      <h4>Fill Style</h4>
-      <select id="fillStyle" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text)">
-        <option value="stroke">Outline Only</option>
-        <option value="fill">Fill Only</option>
-        <option value="both">Fill + Outline</option>
+      <div class="sep"></div>
+      <select id="tfWordArt" onchange="applyWordArt(this.value)">
+        <option value="none">Normal Text</option>
+        <option value="wa1">🌈 Rainbow</option>
+        <option value="wa2">🧊 3D Block</option>
+        <option value="wa3">⭐ Pop Art</option>
+        <option value="wa4">⚙️ Chrome</option>
       </select>
     </div>
 
-    <div class="sidebar-section">
-      <h4>Layers</h4>
-      <div style="display:flex;gap:4px;margin-bottom:8px">
-        <button class="btn" onclick="addLayer()" style="flex:1">+ Add</button>
-        <button class="btn" onclick="deleteLayer()">🗑</button>
-      </div>
-      <div class="slider-row">
-        <label>Opacity</label>
-        <input type="range" id="layerOpacity" min="0" max="100" value="100" oninput="updateLayerOpacity(this.value)" />
-        <span class="val" id="layerOpacityVal">100</span>
-      </div>
-      <div class="layers-list" id="layersList"></div>
+    <!-- Brush Menu Options -->
+    <div class="brush-menu" id="brushMenu">
+      <button class="brush-option active" onclick="setBrushType('round', this)">🖌️ Round Brush</button>
+      <button class="brush-option" onclick="setBrushType('square', this)">⬛ Square Brush</button>
+      <button class="brush-option" onclick="setBrushType('marker', this)">🖍️ Marker</button>
+      <button class="brush-option" onclick="setBrushType('highlighter', this)">🖋️ Highlighter</button>
+      <button class="brush-option" onclick="setBrushType('airbrush', this)">💨 Airbrush</button>
     </div>
+
+    <!-- Select Menu Options -->
+    <div class="brush-menu" id="selectMenu">
+      <button class="brush-option active" onclick="setSelectType('rect', this)">⬚ Rectangular Marquee</button>
+      <!-- Add more marquee types here if needed -->
+    </div>
+
+    <!-- Crop Menu Options -->
+    <div class="brush-menu" id="cropMenu">
+      <button class="brush-option active" onclick="setCropType('normal', this)">✂️ Normal Crop</button>
+      <button class="brush-option" onclick="setCropType('perspective', this)">📐 Perspective Crop</button>
+    </div>
+
+    <!-- Left Toolbar -->
+    <div class="left-toolbar">
+      <button class="tool-btn active" data-tool="pencil" data-tooltip="Pencil (P)" title="Pencil (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+      <button class="tool-btn" data-tool="freehand" data-tooltip="Freehand (Smart)" title="Freehand (Smart)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c2.5-5 5 2 8-4s4.5 2 7-4"/><path d="M18 3v4M16 5h4"/><path d="M14 19h7"/></svg></button>
+      <button class="tool-btn" data-tool="select" data-tooltip="Select" title="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3.5 3.5"/></svg></button>
+      <button class="tool-btn" data-tool="crop" data-tooltip="Crop" title="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>
+      <button class="tool-btn" data-tool="lasso" data-tooltip="Lasso Select" title="Lasso Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c5 0 8 2.8 8 6.2S16.5 16.5 11.5 16.5c-4 0-6.5-2-6.5-5 0-3.5 3-7.5 7-7.5Z"/><circle cx="11" cy="16.5" r="1.5" fill="currentColor" stroke="none"/><path d="M11 16.5c0 2.5-2 4-4.5 4.5"/></svg></button>
+      <button class="tool-btn" data-tool="move" data-tooltip="Move Layer (V)" title="Move Layer (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></button>
+      <button class="tool-btn" data-tool="brush" data-tooltip="Brush (B)" title="Brush (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg></button>
+      <button class="tool-btn" data-tool="airbrush" data-tooltip="Airbrush (A)" title="Airbrush (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="8" height="11" rx="2"/><path d="M6 10V7h4v3"/><circle cx="15.5" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="20.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button>
+      <button class="tool-btn" data-tool="eraser" data-tooltip="Eraser (E)" title="Eraser (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+      <button class="tool-btn" data-tool="fill" data-tooltip="Fill (F)" title="Fill (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="3" rx="0.8"/><path d="M10 5.5v2L7.5 10.5A2 2 0 0 0 7 11.8V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.2a2 2 0 0 0-.5-1.3L14 7.5v-2"/><path d="M12 12.2s-2 2.2-2 3.5a2 2 0 0 0 4 0c0-1.3-2-3.5-2-3.5z" fill="currentColor" stroke="none"/></svg></button>
+      <button class="tool-btn" data-tool="picker" data-tooltip="Color Picker (I)" title="Color Picker (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9"/><path d="m12 8 6 6"/></svg></button>
+      <button class="tool-btn" data-tool="text" data-tooltip="Text (T)" title="Text (T)"><span class="text-tool-icon">T</span></button>
+      <button class="tool-btn" data-tool="line" data-tooltip="Line (L)" title="Line (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="4"/></svg></button>
+      <button class="tool-btn" data-tool="rect" data-tooltip="Rectangle (R)" title="Rectangle (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12"/></svg></button>
+      <button class="tool-btn" data-tool="circle" data-tooltip="Circle (C)" title="Circle (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></button>
+      <button class="tool-btn" data-tool="triangle" data-tooltip="Triangle" title="Triangle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,4 21,19 3,19"/></svg></button>
+      <button class="tool-btn" data-tool="pentagon" data-tooltip="Pentagon" title="Pentagon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 20.5,9.2 17.3,19.3 6.7,19.3 3.5,9.2"/></svg></button>
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-container pencil" id="canvasContainer">
+        <canvas id="mainCanvas"></canvas>
+        <canvas id="previewCanvas"></canvas>
+        <canvas id="gridCanvas"></canvas>
+        <div id="textLayer"></div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="right-sidebar" id="rightSidebar">
+      <div class="sidebar-section">
+        <h4>Canvas</h4>
+        <button class="btn" onclick="showResizeModal()" style="width:100%;margin-bottom:4px">Resize
+          Image/Canvas</button>
+        <button class="btn" onclick="toggleTransparent()" id="transpBtn"
+          style="width:100%;margin-bottom:6px">Transparent BG: OFF</button>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
+          <input type="checkbox" id="lockCanvas" checked onchange="state.canvasLocked = this.checked" /> Fix Canvas
+          Position
+        </label>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Effects</h4>
+        <button class="btn" onclick="applyPhotoSketch()" style="width:100%;margin-bottom:4px">Photo Sketch</button>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Change Background</h4>
+        <div style="margin-bottom:6px">
+          <label style="display:block;font-size:11px;margin-bottom:4px">Fill Type</label>
+          <select id="bgFillType" onchange="updateBgSidebarUI(true)"
+            style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text);font-size:12px">
+            <option value="solid">Solid Color</option>
+            <option value="linear">Linear Gradient</option>
+            <option value="radial">Radial Gradient</option>
+          </select>
+        </div>
+
+        <div id="bgSolidOpts">
+          <label style="display:block;font-size:11px;margin-bottom:4px">Color</label>
+          <input type="color" id="bgFillColor" value="#ffffff"
+            style="width:100%;height:30px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);cursor:pointer" />
+        </div>
+
+        <div id="bgGradOpts" style="display:none">
+          <div style="display:flex;gap:8px;margin-bottom:6px">
+            <div style="flex:1">
+              <label style="display:block;font-size:11px;margin-bottom:3px">Color 1</label>
+              <input type="color" id="bgGrad1" value="#ff0000"
+                style="width:100%;height:28px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);cursor:pointer" />
+            </div>
+            <div style="flex:1">
+              <label style="display:block;font-size:11px;margin-bottom:3px">Color 2</label>
+              <input type="color" id="bgGrad2" value="#0000ff"
+                style="width:100%;height:28px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);cursor:pointer" />
+            </div>
+          </div>
+          <div class="grad-stop-wrap">
+            <div class="grad-stop-bar" id="bgGradTrack"
+              title="Drag circles to adjust gradient stops, click a circle to change its color">
+              <div class="grad-stop-handle" id="bgGradHandle1" style="left:0%;background:#ff0000"></div>
+              <div class="grad-stop-handle" id="bgGradHandle2" style="left:100%;background:#0000ff"></div>
+            </div>
+            <div class="grad-stop-vals">
+              <span id="bgGradStop1Val">0%</span>
+              <span id="bgGradStop2Val">100%</span>
+            </div>
+          </div>
+          <div class="slider-row" id="bgAngleRow">
+            <label>Angle</label>
+            <input type="range" id="bgGradAngle" min="0" max="360" value="90" />
+            <span class="val" id="bgGradAngleVal">90°</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Colors</h4>
+        <div class="color-row">
+          <div class="color-preview" id="fgPreview" style="background:#000000">
+            <input type="color" id="fgColor" value="#000000" />
+          </div>
+          <div style="font-size:11px">FG</div>
+          <div class="color-preview" id="bgPreview" style="background:#ffffff">
+            <input type="color" id="bgColor" value="#ffffff" />
+          </div>
+          <div style="font-size:11px">BG</div>
+          <button class="btn icon" onclick="swapColors()" title="Swap">⇄</button>
+        </div>
+        <input type="text" id="hexInput" value="#000000"
+          style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text);font-size:12px;margin-bottom:8px"
+          placeholder="#HEX" />
+        <div class="color-swatch-grid" id="swatchGrid"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Brush Settings</h4>
+        <div class="slider-row">
+          <label>Size</label>
+          <input type="range" id="brushSize" min="1" max="100" value="4" />
+          <span class="val" id="brushSizeVal">4</span>
+        </div>
+        <div class="slider-row">
+          <label>Opacity</label>
+          <input type="range" id="brushOpacity" min="1" max="100" value="100" />
+          <span class="val" id="brushOpacityVal">100</span>
+        </div>
+        <div class="slider-row">
+          <label>Smoothing</label>
+          <input type="range" id="smoothing" min="0" max="100" value="50" />
+          <span class="val" id="smoothingVal">50</span>
+        </div>
+        <div class="slider-row">
+          <label>Hardness</label>
+          <input type="range" id="hardness" min="0" max="100" value="100" />
+          <span class="val" id="hardnessVal">100</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Gradient</h4>
+        <select id="gradientType"
+          style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text);margin-bottom:6px">
+          <option value="solid">Solid Color</option>
+          <option value="linear">Linear Gradient</option>
+          <option value="radial">Radial Gradient</option>
+        </select>
+        <div class="slider-row">
+          <label>Angle</label>
+          <input type="range" id="gradAngle" min="0" max="360" value="90" />
+          <span class="val" id="gradAngleVal">90°</span>
+        </div>
+        <div class="color-row">
+          <div class="color-preview" id="gradColor1" style="background:#ff0000">
+            <input type="color" id="gradColor1Input" value="#ff0000" />
+          </div>
+          <span style="font-size:11px">→</span>
+          <div class="color-preview" id="gradColor2" style="background:#0000ff">
+            <input type="color" id="gradColor2Input" value="#0000ff" />
+          </div>
+        </div>
+        <div class="grad-stop-wrap">
+          <div class="grad-stop-bar" id="gradStopTrack" title="Drag circles to adjust gradient stops, click a circle to change its color">
+            <div class="grad-stop-handle" id="gradHandle1" style="left:0%;background:#ff0000" title="Color 1 Stop"></div>
+            <div class="grad-stop-handle" id="gradHandle2" style="left:100%;background:#0000ff" title="Color 2 Stop"></div>
+          </div>
+          <div class="grad-stop-vals">
+            <span id="gradStop1Val">0%</span>
+            <span id="gradStop2Val">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Fill Style</h4>
+        <select id="fillStyle"
+          style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--toolbar);color:var(--text)">
+          <option value="stroke">Outline Only</option>
+          <option value="fill">Fill Only</option>
+          <option value="both">Fill + Outline</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Layers</h4>
+        <div style="display:flex;gap:4px;margin-bottom:8px">
+          <button class="btn" onclick="addLayer()" style="flex:1">+ Add</button>
+          <button class="btn" onclick="deleteLayer()">🗑</button>
+        </div>
+        <div class="slider-row">
+          <label>Opacity</label>
+          <input type="range" id="layerOpacity" min="0" max="100" value="100"
+            oninput="updateLayerOpacity(this.value)" />
+          <span class="val" id="layerOpacityVal">100</span>
+        </div>
+        <div class="layers-list" id="layersList"></div>
+      </div>
 
     </div>
   </div>
 
 
-<!-- Bottom Toolbar (Mobile) -->
-<div class="bottom-toolbar">
-  <button class="tool-btn" onclick="undo()" title="Undo">↶</button>
-  <button class="tool-btn" onclick="redo()" title="Redo">↷</button>
-  <div class="sep" style="height:30px"></div>
-  <div class="color-preview" id="fgPreviewMobile" style="background:#000000;width:36px;height:36px" title="Color">
-    <input type="color" id="fgColorMobile" value="#000000" />
+  <!-- Bottom Toolbar (Mobile) -->
+  <div class="bottom-toolbar" id="bottomToolbar">
+    <div class="mobile-tool-options" id="mobileToolOptions"></div>
   </div>
-  <input type="range" id="brushSizeMobile" min="1" max="100" value="4" style="width:100px" title="Brush Size" />
-  <button class="tool-btn" onclick="zoomIn()" title="Zoom In">🔍+</button>
-  <button class="tool-btn" onclick="zoomOut()" title="Zoom Out">🔍−</button>
-  <button class="tool-btn" onclick="toggleSidebar()" title="Toggle Menu">☰</button>
-</div>
 
-<!-- Status Bar -->
-<div class="statusbar">
-  <span id="statusTool">Tool: Pencil</span>
-  <span id="statusSize">Size: 4</span>
-  <span id="statusPos">X: 0, Y: 0</span>
-  <span id="statusZoom">Zoom: 100%</span>
-  <span id="statusCanvas">Canvas: 1200×800</span>
-</div>
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <span id="statusTool">Tool: Pencil</span>
+    <span id="statusSize">Size: 4</span>
+    <span id="statusPos">X: 0, Y: 0</span>
+    <span id="statusZoom">Zoom: 100%</span>
+    <span id="statusCanvas">Canvas: 1200×800</span>
+  </div>
 
-<!-- Modal -->
-<div class="modal-overlay" id="modal">
-  <div class="modal" id="modalContent"></div>
-</div>
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal" id="modalContent"></div>
+  </div>
 
 
 
-<script src="script.js"></script></body></html>
+  <script src="script.js"></script>
+</body>
+
+</html>
